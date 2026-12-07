@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WFC Sudoku Solver — Interactive Wave Function Collapse Explorer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <h1>WFC Sudoku Solver</h1>
+        <p>Interactive constraint propagation &amp; entropy collapse explorer</p>
+      </div>
+      <div class="preset-group" id="presetGroup">
+        <span class="preset-label">Presets:</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel" aria-label="Sudoku Grid">
+        <div class="panel-heading">
+          <span>9×9 Superposition Grid</span>
+          <span>Click + Type 1–9 / Arrows</span>
+        </div>
+        <div class="board-frame" id="sudokuBoard" role="grid" aria-label="9 by 9 Sudoku board"></div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-heading">
+            <span>Input &amp; Wave Controls</span>
+            <span>Threshold: 17 Clues</span>
+          </div>
+          <div class="keypad" id="keypad"></div>
+          <div class="action-stack">
+            <div class="action-row">
+              <button class="btn btn-wave" id="btnWave" disabled>+3 Wave</button>
+              <button class="btn btn-primary" id="btnAutoSolve" disabled>Auto-Solve</button>
+            </div>
+            <div class="action-row">
+              <button class="btn" id="btnResetWave" disabled>Reset Wave</button>
+              <button class="btn btn-danger" id="btnClearBoard">Clear Board</button>
+            </div>
+            <div class="speed-row">
+              <span>Tick Speed:</span>
+              <div class="speed-pills">
+                <button class="speed-pill" data-ms="320">Slow</button>
+                <button class="speed-pill active" data-ms="140">Normal</button>
+                <button class="speed-pill" data-ms="40">Fast</button>
+                <button class="speed-pill" data-ms="0">Instant</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <span>Wave Telemetry</span>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-val" id="statClues">0/17</div>
+              <div class="stat-lbl">Clues</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statFilled">0/81</div>
+              <div class="stat-lbl">Collapsed</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statForced">0</div>
+              <div class="stat-lbl">Faded 1s</div>
+            </div>
+          </div>
+          <div class="threshold-bar">
+            <div class="threshold-track">
+              <div class="threshold-fill" id="thresholdFill"></div>
+            </div>
+          </div>
+          <div class="status-banner" id="statusBanner">Ready.</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading"><span>Cell State Legend</span></div>
+          <div class="legend">
+            <div class="legend-item"><span class="swatch" style="background:#0C4A6E"></span><span>Clue</span></div>
+            <div class="legend-item"><span class="swatch" style="background:#1D4ED8"></span><span>Solved</span></div>
+            <div class="legend-item"><span class="swatch" style="background:#1D4ED8;position:relative;"><span style="position:absolute;top:1px;right:1px;width:4px;height:4px;background:#FACC15;"></span></span><span>MRV Guess</span></div>
+            <div class="legend-item"><span class="swatch" style="background:#FFFFFF"></span><span>9 Open</span></div>
+            <div class="legend-item"><span class="swatch" style="background:rgba(56,189,248,0.34)"></span><span>Low Ent.</span></div>
+            <div class="legend-item"><span class="swatch" style="background:#FACC15"></span><span>Wave Flash</span></div>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "wfc-sudoku-solver",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Interactive Wave Function Collapse Sudoku explorer and solver."
+}

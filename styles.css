@@ -1,0 +1,500 @@
+/**
+ * Retro Terminal theme styles for the Wave Function Collapse Sudoku Solver.
+ *
+ * Palette Spec:
+ * - Theme:   Retro Terminal (monospace, crisp 0px borders, hard offset shadows, subtle CRT scanlines)
+ * - Clue:    #0C4A6E (User-entered clues, bold inverted)
+ * - Solved:  #1D4ED8 (WFC-collapsed cells, bold inverted)
+ * - Entropy: #38BDF8 (Progressive candidate tint; 9 candidates = pure #FFFFFF)
+ * - Flash:   #FACC15 (Wave ripple pulse on collapsed & modified peer cells)
+ * - Accent:  #0284C7 (Primary UI controls & selection ring)
+ */
+
+:root {
+  --bg-page: #e8e6dc;
+  --bg-card: #faf8f2;
+  --text-main: #18181b;
+  --text-muted: #52525b;
+  --border-thin: #a1a1aa;
+  --border-strong: #18181b;
+  --shadow-hard: 4px 4px 0px #18181b;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+
+  /* Custom WFC Palette Tokens */
+  --clue-bg: #0c4a6e;
+  --clue-fg: #ffffff;
+  --solved-bg: #1d4ed8;
+  --solved-fg: #ffffff;
+  --entropy-r: 56;
+  --entropy-g: 189;
+  --entropy-b: 248;
+  --flash-color: #facc15;
+  --accent-color: #0284c7;
+  --error-bg: #fee2e2;
+  --error-border: #dc2626;
+  --error-text: #991b1b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-mono);
+  background-color: var(--bg-page);
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(24, 24, 27, 0.032) 0px,
+    rgba(24, 24, 27, 0.032) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  color: var(--text-main);
+  min-height: 100vh;
+  padding: 10px 14px;
+}
+
+.app-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ================= COMPACT HEADER ================= */
+.top-bar {
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-hard);
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand h1 {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.brand p {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.preset-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.preset-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+/* ================= BUTTONS ================= */
+.btn {
+  appearance: none;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border: 2px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: 2px 2px 0px var(--border-strong);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--border-strong);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--border-strong);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: var(--accent-color);
+  color: #ffffff;
+}
+
+.btn-wave {
+  background: var(--solved-bg);
+  color: #ffffff;
+}
+
+.btn-danger {
+  color: var(--error-text);
+  border-color: var(--error-border);
+}
+
+/* ================= MAIN LAYOUT (FITS SINGLE VIEWPORT) ================= */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, min(500px, calc(100vh - 125px))) 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow-hard);
+  padding: 10px 12px;
+}
+
+.panel-heading {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-bottom: 7px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ================= 9x9 SUDOKU BOARD ================= */
+.board-frame {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  border: 3px solid var(--border-strong);
+  background: #ffffff;
+}
+
+.cell {
+  position: relative;
+  background: #ffffff;
+  border-right: 1px solid var(--border-thin);
+  border-bottom: 1px solid var(--border-thin);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color 0.2s ease, color 0.15s ease;
+}
+
+/* Thick 3x3 box boundaries */
+.cell[data-col="2"],
+.cell[data-col="5"] {
+  border-right: 3px solid var(--border-strong);
+}
+.cell[data-col="8"] {
+  border-right: none;
+}
+
+.cell[data-row="2"],
+.cell[data-row="5"] {
+  border-bottom: 3px solid var(--border-strong);
+}
+.cell[data-row="8"] {
+  border-bottom: none;
+}
+
+/* Selected cell & peer highlight */
+.cell.selected {
+  box-shadow: inset 0 0 0 3px var(--accent-color);
+  z-index: 3;
+}
+
+.cell.peer-highlight:not(.clue):not(.solved):not(.conflict) {
+  box-shadow: inset 0 0 0 2px rgba(2, 132, 199, 0.25);
+}
+
+/* State 1: User-entered Clue (Bold Inverted #0C4A6E) */
+.cell.clue {
+  background: var(--clue-bg);
+  color: var(--clue-fg);
+  font-size: clamp(1rem, 2.3vw, 1.45rem);
+  font-weight: 800;
+}
+
+/* State 2: WFC-Collapsed Cell (Bold Inverted #1D4ED8) */
+.cell.solved {
+  background: var(--solved-bg);
+  color: var(--solved-fg);
+  font-size: clamp(1rem, 2.3vw, 1.45rem);
+  font-weight: 800;
+}
+
+.cell.solved.guess-badge::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 5px;
+  height: 5px;
+  background: var(--flash-color);
+}
+
+/* State 3: Uncollapsed 1-Candidate Forced Single (Faded final digit) */
+.cell.forced-single .ghost-digit {
+  font-size: clamp(1rem, 2.3vw, 1.45rem);
+  font-weight: 800;
+  color: var(--solved-bg);
+  opacity: 0.34;
+}
+
+/* State 4: Superposition (2..9 potentials pencil-mark grid) */
+.cands-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 1px;
+  font-size: clamp(0.44rem, 0.95vw, 0.62rem);
+  font-weight: 700;
+  color: #334155;
+  line-height: 1;
+}
+
+.cands-grid span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cands-grid span.off {
+  visibility: hidden;
+}
+
+/* State 5: Contradiction / Conflict */
+.cell.conflict {
+  background: var(--error-bg) !important;
+  color: var(--error-text) !important;
+  box-shadow: inset 0 0 0 3px var(--error-border);
+}
+
+.cell.conflict .empty-x {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+/* Tick Wave Flash (#FACC15) */
+@keyframes wfcFlash {
+  0% {
+    box-shadow: inset 0 0 0 5px var(--flash-color);
+    filter: brightness(1.18);
+  }
+  50% {
+    box-shadow: inset 0 0 0 3px var(--flash-color);
+  }
+  100% {
+    box-shadow: inset 0 0 0 0px transparent;
+    filter: brightness(1);
+  }
+}
+
+.cell.flashing {
+  animation: wfcFlash 0.45s ease-out;
+  z-index: 4;
+}
+
+/* ================= COMPACT SIDEBAR ================= */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Keypad (compact 5x2 grid at top of sidebar) */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.key-btn {
+  padding: 6px 2px;
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 800;
+  border: 2px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text-main);
+  cursor: pointer;
+  box-shadow: 2px 2px 0px var(--border-strong);
+}
+
+.key-btn:hover {
+  background: rgba(56, 189, 248, 0.2);
+}
+
+.key-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--border-strong);
+}
+
+.key-btn.erase {
+  background: var(--bg-page);
+  font-size: 0.72rem;
+}
+
+/* Action Controls */
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.speed-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.7rem;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border-thin);
+}
+
+.speed-pills {
+  display: flex;
+  gap: 4px;
+}
+
+.speed-pill {
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 7px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.speed-pill.active {
+  background: var(--accent-color);
+  color: #ffffff;
+}
+
+/* Telemetry */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.stat-box {
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  padding: 5px 4px;
+  text-align: center;
+}
+
+.stat-val {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.15;
+}
+
+.stat-lbl {
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.threshold-bar {
+  margin-top: 7px;
+}
+
+.threshold-track {
+  width: 100%;
+  height: 8px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.threshold-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent-color);
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.threshold-fill.unlocked {
+  background: var(--solved-bg);
+}
+
+.status-banner {
+  margin-top: 7px;
+  font-size: 0.71rem;
+  line-height: 1.35;
+  padding: 6px 8px;
+  border: 1.5px solid var(--border-strong);
+  background: #ffffff;
+}
+
+.status-banner.error {
+  background: var(--error-bg);
+  border-color: var(--error-border);
+  color: var(--error-text);
+}
+
+/* Compact Legend */
+.legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px 8px;
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--border-strong);
+  flex-shrink: 0;
+}
